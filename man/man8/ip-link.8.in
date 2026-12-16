@@ -1648,7 +1648,7 @@ the following additional arguments are supported:
 
 .BI "ip link add link " DEVICE " name " NAME
 .BR type " { " macvlan " | " macvtap " } "
-.BR mode " { " private " | " vepa " | " bridge " | " passthru
+.BR mode " { " private " | " vepa " | " bridge " [ " hostbridge " ] | " passthru
 .RB " [ " nopromisc " ] | " source " [ " nodst " ] } "
 .RB " [ " bcqueuelen " { " LENGTH " } ] "
 .RB " [ " bclim " " LIMIT " ] "
@@ -1675,9 +1675,20 @@ physical interface. Either the attached switch needs to support hairpin mode,
 or there must be a TCP/IP router forwarding the packets in order to allow
 communication. This is the default mode.
 
-.B mode bridge
+.BR mode " " bridge " [ " hostbridge " ] "
 - In bridge mode, all endpoints are directly connected to each other,
 communication is not redirected through the physical interface's peer.
+By default, an endpoint cannot talk to the host stack on the physical
+interface. Passing the
+.BR hostbridge " flag lets it, as if the host were one more bridge port, so "
+that a virtual machine on a
+.B macvtap
+can reach its host, other virtual machines and the network with its own MAC
+address. Only untagged frames sent from the endpoint's own address are
+exchanged with the host, and while any endpoint has the flag, no endpoint can
+send frames from the physical interface's address. Enabling the flag requires
+.B CAP_NET_ADMIN
+in the network namespace of the physical interface.
 
 .BR mode " " passthru " [ " nopromisc " ] "
 - This mode gives more power to a single endpoint, usually in
